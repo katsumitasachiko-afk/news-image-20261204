@@ -11,8 +11,7 @@
 ## Run it
 
 ```sh
-# No build step — the entry is a single image.
-# Open world-news-4-dec-2026.png to view it.
+node main.ts
 ```
 
 ---

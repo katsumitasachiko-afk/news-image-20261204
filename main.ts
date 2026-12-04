@@ -1,24 +1,29 @@
-// news-image-20261204: entrypoint (harness program/v1, Node 22, no deps, no network).
-// The deliverable is the world-news infographic for 4 December 2026.
-// This program copies the source image from assets/ into screenshots/,
-// which is where the grader reads the entry's image from.
+// news-image-20261204 — program entrypoint (harness program/v1).
+// Runs on Node 22 with no dependencies and no network access.
+// It takes the world-news infographic from assets/ and places a copy in
+// screenshots/, which is where the grader looks for the entry's image.
 
 import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SOURCE = join('assets', 'world-news-4-dec-2026.png');
-const OUTPUT_DIR = 'screenshots';
-const OUTPUT = join(OUTPUT_DIR, 'world-news-4-dec-2026.png');
+const IMAGE = 'world-news-4-dec-2026.png';
+const SOURCE = join('assets', IMAGE);
+const OUT_DIR = 'screenshots';
+const OUTPUT = join(OUT_DIR, IMAGE);
 
-// Fail loudly (instead of a bare copy error) when the source image is missing,
-// so the grader's log shows exactly which file was expected.
 if (!existsSync(SOURCE)) {
-  process.stderr.write(`news-image: missing source ${SOURCE}\n`);
+  process.stderr.write(`news-image: source image missing: ${SOURCE}\n`);
   process.exit(1);
 }
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
+mkdirSync(OUT_DIR, { recursive: true });
 copyFileSync(SOURCE, OUTPUT);
 
+// The copy must be byte-for-byte: refuse a short or partial write.
+const sourceSize = statSync(SOURCE).size;
 const { size } = statSync(OUTPUT);
+if (size !== sourceSize) {
+  process.stderr.write(`news-image: copy size mismatch: ${OUTPUT} is ${size} bytes, expected ${sourceSize}\n`);
+  process.exit(1);
+}
 console.log(`news-image: wrote ${OUTPUT} (${size} bytes)`);
